@@ -63,7 +63,7 @@
       "synopsis": "Eigene Tastenkombinationen für Apps und Medien"
     },
     "publish": null,
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "artifactName": "${productName}-${os}-${arch}.${ext}",
     "dmg": {
       "title": "Hotkeyer",
       "window": {

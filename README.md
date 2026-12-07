@@ -23,16 +23,16 @@ Jeder Kurzbefehl gilt entweder **überall** oder nur **in einer bestimmten App**
 
 ## Herunterladen
 
-Die Dateien findest du unter **Releases** rechts auf dieser Seite.
+Klick auf die Datei für dein System, der Download startet sofort. Es ist immer die neueste Version. Ältere Versionen und Hinweise zu jeder Version findest du unter [**Releases**](https://github.com/DinoCrafterReal/hotkeyer/releases).
 
 | System | Datei | Installation |
 |---|---|---|
-| macOS 12 oder neuer | `Hotkeyer-…-mac-universal.dmg` | Öffnen und Hotkeyer in den Ordner „Programme“ ziehen |
-| Windows 10 und 11 | `Hotkeyer-…-win-x64.exe` | Installer starten und den Schritten folgen |
-| Ubuntu, Debian, Linux Mint, Pop!_OS | `Hotkeyer-…-linux-amd64.deb` | Doppelklicken, das Software-Center installiert es |
-| Fedora, openSUSE | `Hotkeyer-…-linux-x86_64.rpm` | Doppelklicken, das Software-Center installiert es |
-| Arch, Manjaro, EndeavourOS | `Hotkeyer-…-linux-x64.pacman` | `sudo pacman -U Hotkeyer-…-linux-x64.pacman` |
-| Jede andere Distribution | `Hotkeyer-…-linux-x86_64.AppImage` | Rechtsklick › Eigenschaften › „Als Programm ausführen“, dann doppelklicken |
+| macOS 12 oder neuer (Intel und Apple Silicon) | [Hotkeyer-mac-universal.dmg](https://github.com/DinoCrafterReal/hotkeyer/releases/latest/download/Hotkeyer-mac-universal.dmg) | Öffnen und Hotkeyer in den Ordner „Programme“ ziehen |
+| Windows 10 und 11 | [Hotkeyer-win-x64.exe](https://github.com/DinoCrafterReal/hotkeyer/releases/latest/download/Hotkeyer-win-x64.exe) | Installer starten und den Schritten folgen |
+| Ubuntu, Debian, Linux Mint, Pop!_OS | [Hotkeyer-linux-amd64.deb](https://github.com/DinoCrafterReal/hotkeyer/releases/latest/download/Hotkeyer-linux-amd64.deb) | Doppelklicken, das Software-Center installiert es |
+| Fedora, openSUSE | [Hotkeyer-linux-x86_64.rpm](https://github.com/DinoCrafterReal/hotkeyer/releases/latest/download/Hotkeyer-linux-x86_64.rpm) | Doppelklicken, das Software-Center installiert es |
+| Arch, Manjaro, EndeavourOS | [Hotkeyer-linux-x64.pacman](https://github.com/DinoCrafterReal/hotkeyer/releases/latest/download/Hotkeyer-linux-x64.pacman) | `sudo pacman -U Hotkeyer-linux-x64.pacman` |
+| Jede andere Distribution | [Hotkeyer-linux-x86_64.AppImage](https://github.com/DinoCrafterReal/hotkeyer/releases/latest/download/Hotkeyer-linux-x86_64.AppImage) | Rechtsklick › Eigenschaften › „Als Programm ausführen“, dann doppelklicken |
 
 ### Beim ersten Start
 
@@ -55,14 +55,40 @@ Hotkeyer ist noch nicht bei Apple oder Microsoft signiert. Darum fragt das Syste
 
 ## Selbst bauen
 
-Du brauchst [Node.js](https://nodejs.org) 22.
+### 1. Das brauchst du
+
+- [Node.js](https://nodejs.org) **22** (bringt `npm` mit). Prüfen mit `node -v`.
+- [Git](https://git-scm.com). Auf dem Mac ist es nach `xcode-select --install` dabei.
+
+### 2. Code holen
 
 ```bash
-npm install
-npm test
-npm start
+git clone https://github.com/DinoCrafterReal/hotkeyer.git
+cd hotkeyer
 ```
 
-Installationsdateien entstehen mit `npm run dist:mac`, `npm run dist:win` oder `npm run dist:linux`, jeweils auf dem passenden System.
+### 3. Starten
 
-Einfacher geht es über GitHub: Unter **Actions › Build › Run workflow** baut GitHub Hotkeyer auf allen drei Systemen und legt einen **Release-Entwurf** an. Er wird erst sichtbar, wenn du ihn veröffentlichst. Die Versionsnummer kommt aus `package.json`.
+```bash
+npm install   # lädt Electron und die Bau-Werkzeuge, nur beim ersten Mal nötig
+npm test      # kurzer Selbsttest
+npm start     # startet Hotkeyer direkt aus dem Code
+```
+
+### 4. Installationsdatei bauen
+
+Jedes System baut nur seine eigenen Dateien:
+
+| Auf | Befehl | Ergebnis im Ordner `dist/` |
+|---|---|---|
+| macOS | `npm run dist:mac` | `Hotkeyer-mac-universal.dmg` |
+| Windows | `npm run dist:win` | `Hotkeyer-win-x64.exe` |
+| Linux | `npm run dist:linux` | `.deb`, `.rpm`, `.pacman` und `.AppImage` |
+
+Für `.rpm` und `.pacman` brauchst du unter Ubuntu/Debian vorher `sudo apt install rpm libarchive-tools`.
+
+### Alle Systeme auf einmal über GitHub
+
+1. Versionsnummer in `package.json` erhöhen, z. B. auf `0.4.0`, und pushen.
+2. Auf GitHub unter **Actions › Build › Run workflow** klicken. GitHub baut Hotkeyer auf Mac, Windows und Linux.
+3. Unter **Releases** liegt danach ein **Entwurf** mit allen Dateien. Er wird erst sichtbar, wenn du auf **Publish release** klickst. Ab dann zeigen die Download-Links oben auf diese Version.

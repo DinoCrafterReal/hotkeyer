@@ -63,9 +63,24 @@ jobs:
         run: |
           # Beim Start per Knopf kommt die Version aus package.json, sonst aus dem Tag
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(node -p 'require("./package.json").version')"; fi
+          U="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          cat > notes.md <<NOTES
+          ## Downloads
+
+          | System | Datei |
+          |---|---|
+          | macOS 12 oder neuer (Intel und Apple Silicon) | [Hotkeyer-mac-universal.dmg]($U/Hotkeyer-mac-universal.dmg) |
+          | Windows 10 und 11 | [Hotkeyer-win-x64.exe]($U/Hotkeyer-win-x64.exe) |
+          | Ubuntu, Debian, Linux Mint, Pop!_OS | [Hotkeyer-linux-amd64.deb]($U/Hotkeyer-linux-amd64.deb) |
+          | Fedora, openSUSE | [Hotkeyer-linux-x86_64.rpm]($U/Hotkeyer-linux-x86_64.rpm) |
+          | Arch, Manjaro, EndeavourOS | [Hotkeyer-linux-x64.pacman]($U/Hotkeyer-linux-x64.pacman) |
+          | Jede andere Linux-Distribution | [Hotkeyer-linux-x86_64.AppImage]($U/Hotkeyer-linux-x86_64.AppImage) |
+
+          Installation und erster Start: siehe [README](https://github.com/$GITHUB_REPOSITORY#herunterladen).
+          NOTES
           gh release create "$TAG" out/* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --draft \
             --title "Hotkeyer ${TAG#v}" \
-            --notes "Downloads für macOS (.dmg), Windows (Installer) und Linux (.deb, .rpm, .pacman, AppImage). Anleitung siehe README."
+            --notes-file notes.md
