@@ -5,6 +5,7 @@
   "description": "Eigene Tastenkombinationen für Apps und Medien",
   "main": "src/main.js",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "test": "node test/selftest.js",

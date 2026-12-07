@@ -92,3 +92,7 @@ Für `.rpm` und `.pacman` brauchst du unter Ubuntu/Debian vorher `sudo apt insta
 1. Versionsnummer in `package.json` erhöhen, z. B. auf `0.4.0`, und pushen.
 2. Auf GitHub unter **Actions › Build › Run workflow** klicken. GitHub baut Hotkeyer auf Mac, Windows und Linux.
 3. Unter **Releases** liegt danach ein **Entwurf** mit allen Dateien. Er wird erst sichtbar, wenn du auf **Publish release** klickst. Ab dann zeigen die Download-Links oben auf diese Version.
+
+## Lizenz
+
+[MIT](LICENSE): Du darfst Hotkeyer frei nutzen, verändern und weitergeben, solange der Lizenzhinweis erhalten bleibt.
