@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'">
+  <title>Hotkeyer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Kurzbefehle</h1>
+    <div class="seg" role="radiogroup" aria-label="Darstellung">
+      <button role="radio" data-appearance="system" title="Wie das System" aria-label="System">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 21a9 9 0 0 0 0-18z" class="fill"/></svg>
+      </button>
+      <button role="radio" data-appearance="light" title="Hell" aria-label="Hell">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button role="radio" data-appearance="dark" title="Dunkel" aria-label="Dunkel">
+        <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+    <button class="primary" id="add">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+      Kurzbefehl hinzufügen
+    </button>
+  </header>
+
+  <main id="list"></main>
+
+  <section id="empty" class="empty-state" hidden>
+    <p class="empty-title">Noch keine Kurzbefehle</p>
+    <p class="empty-text">Lege fest, welche Tasten eine App öffnen oder die Musik steuern, überall oder nur in einer bestimmten App</p>
+    <button class="primary" id="add-empty">Kurzbefehl hinzufügen</button>
+  </section>
+
+  <footer class="hint" id="hint"></footer>
+
+  <div class="picker" id="picker" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="App wählen">
+      <div class="sheet-head">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="text" placeholder="Suchen" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="secondary" id="anywhere">Überall</button>
+        <button class="icon-btn" id="close-picker" aria-label="Schliessen">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="grid-empty" id="grid-empty" hidden>Keine App gefunden</p>
+    </div>
+  </div>
+
+  <script src="keys.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

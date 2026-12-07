@@ -1,0 +1,107 @@
+{
+  "name": "hotkeyer",
+  "productName": "Hotkeyer",
+  "version": "0.3.0",
+  "description": "Eigene Tastenkombinationen für Apps und Medien",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/selftest.js",
+    "dist:linux": "electron-builder --linux AppImage deb rpm pacman --x64",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg --universal"
+  },
+  "build": {
+    "appId": "local.hotkeyer",
+    "productName": "Hotkeyer",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.icns",
+      "target": "dmg",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "Hotkeyer steuert die Wiedergabe in Spotify und Musik."
+      }
+    },
+    "win": {
+      "icon": "build/icon-windows.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hotkeyer",
+      "language": "1031",
+      "runAfterFinish": true
+    },
+    "linux": {
+      "icon": "build/icon-linux.png",
+      "category": "Utility",
+      "syncDesktopName": true,
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "pacman"
+      ],
+      "maintainer": "DinoCrafterReal <219029777+DinoCrafterReal@users.noreply.github.com>",
+      "synopsis": "Eigene Tastenkombinationen für Apps und Medien"
+    },
+    "publish": null,
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "dmg": {
+      "title": "Hotkeyer",
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 180
+        },
+        {
+          "x": 400,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "deb": {
+      "recommends": [
+        "playerctl",
+        "x11-utils"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "desktopName": "hotkeyer.desktop",
+  "author": {
+    "name": "DinoCrafterReal",
+    "email": "219029777+DinoCrafterReal@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/DinoCrafterReal/hotkeyer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DinoCrafterReal/hotkeyer.git"
+  }
+}
