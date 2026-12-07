@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotkeyer – eigene Tastenkombinationen für macOS, Windows und Linux</title>
+<meta name="description" content="Hotkeyer legt fest, was eine Tastenkombination tut: eine App öffnen, die Musik steuern oder einen Befehl ausführen. Überall oder nur in einer bestimmten App. Kostenlos für macOS, Windows und Linux.">
+<meta name="color-scheme" content="light dark">
+<style>
+/* Graphit wie in der App, ein Akzent: das Orange der Taste aus dem Icon */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --raised: #f4f4f5;
+  --line: rgba(23, 23, 23, 0.08);
+  --line-strong: rgba(23, 23, 23, 0.14);
+  --text: #171717;
+  --text-2: #525252;
+  --text-3: #737373;
+  --accent: #c4521f;
+  --accent-soft: rgba(226, 96, 42, 0.12);
+  --primary-bg: #171717;
+  --primary-text: #ffffff;
+  --cap: #ffffff;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141415;
+    --surface: #19191b;
+    --raised: #232325;
+    --line: rgba(237, 237, 237, 0.08);
+    --line-strong: rgba(237, 237, 237, 0.14);
+    --text: #ededed;
+    --text-2: #a1a1a6;
+    --text-3: #85858b;
+    --accent: #f07a45;
+    --accent-soft: rgba(240, 122, 69, 0.14);
+    --primary-bg: #ededed;
+    --primary-text: #141415;
+    --cap: #2b2b30;
+    --shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/22px var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Tastenkappe, das Erkennungszeichen der Seite */
+.cap {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 6px;
+  background: var(--cap);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 1px 0 var(--line-strong);
+  font: 500 12px/1 var(--font);
+  color: var(--text);
+  vertical-align: 1px;
+}
+.cap + .cap { margin-left: 4px; }
+
+/* Navigation */
+.nav { height: 64px; display: flex; align-items: center; gap: 32px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; text-decoration: none; }
+.logo-mark {
+  width: 24px; height: 24px; border-radius: 6px; background: #26272b; display: grid; place-items: center;
+}
+.logo-mark i { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(#ef7e48, #d95f2b); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); }
+.nav-links { display: flex; gap: 24px; margin-left: auto; }
+.nav-links a { color: var(--text-2); text-decoration: none; font-size: 14px; transition: color 150ms var(--ease); }
+.nav-links a:hover { color: var(--text); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 48px; padding: 0 20px; border-radius: 10px;
+  font: 500 15px/1 var(--font); text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary-bg); color: var(--primary-text); }
+.btn-primary:hover { background: color-mix(in srgb, var(--primary-bg) 88%, var(--bg)); }
+.btn-secondary { background: var(--surface); border-color: var(--line-strong); color: var(--text); }
+.btn-secondary:hover { background: var(--raised); }
+.btn-sm { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 8px; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; min-height: calc(100vh - 64px); padding: 48px 0 80px; }
+.hero h1 { margin: 0; font-size: 60px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.lede { margin: 24px 0 0; max-width: 34rem; font-size: 19px; line-height: 29px; color: var(--text-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+.meta { margin-top: 16px; font: 400 12px/16px var(--mono); color: var(--text-3); }
+
+/* App-Vorschau mit Taste */
+.stage { position: relative; padding: 0 48px 48px 0; animation: rise 500ms var(--ease) 80ms both; }
+.window {
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: 16px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.titlebar { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line-strong); }
+.titlebar b { font-weight: 600; font-size: 15px; }
+.fake-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--primary-bg); color: var(--primary-text); font-size: 12px; font-weight: 500; }
+.fake-btn svg { width: 14px; height: 14px; }
+.rows { margin: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.row { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 16px 20px; align-items: center; transition: background-color 300ms var(--ease); }
+.row + .row { border-top: 1px solid var(--line); }
+.row.hit { background: var(--accent-soft); }
+.row.hit .keys .cap { border-color: var(--accent); color: var(--accent); }
+.rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 13px; }
+.chip svg { width: 14px; height: 14px; color: var(--text-3); }
+.app-dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.chip code { font: 12px/1 var(--mono); }
+.status { margin: 0 16px 16px; font: 400 12px/16px var(--mono); color: var(--text-3); }
+
+/* Die grosse Taste aus dem App-Icon */
+.bigkey {
+  position: absolute; right: 0; bottom: 0; width: 148px; height: 148px;
+  border-radius: 36px; background: #26272b;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+  display: grid; place-items: center; transform: rotate(6deg);
+}
+.bigkey .top {
+  width: 104px; height: 100px; margin-top: -8px; border-radius: 22px;
+  background: linear-gradient(#f08550, #d75d29);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -10px 0 rgba(120, 40, 10, 0.28), 0 6px 0 #a8461c;
+  display: grid; place-items: center; color: #fff5ee;
+  font: 500 44px/1 var(--font);
+  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+.bigkey .top.sm { font-size: 30px; }
+.bigkey.pressed .top { transform: translateY(5px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -10px 0 rgba(120, 40, 10, 0.28), 0 1px 0 #a8461c; }
+
+/* Abschnitte */
+section.block { padding: 96px 0; border-top: 1px solid var(--line); }
+.eyebrow { font: 400 12px/16px var(--mono); color: var(--text-3); margin: 0 0 12px; }
+h2 { margin: 0; font-size: 36px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; max-width: 40rem; }
+.sub { margin: 16px 0 0; max-width: 40rem; color: var(--text-2); font-size: 17px; line-height: 27px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 48px; padding: 0; list-style: none; }
+.steps li { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.steps .n { font: 400 12px/16px var(--mono); color: var(--text-3); }
+.steps h3 { margin: 12px 0 8px; font-size: 17px; font-weight: 500; }
+.steps p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 21px; }
+
+.examples { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 48px; }
+.ex { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.ex p { margin: 0; color: var(--text-2); font-size: 14px; }
+.ex p b { color: var(--text); font-weight: 500; }
+
+table { width: 100%; margin-top: 48px; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+th { font-weight: 500; color: var(--text-3); font-size: 13px; }
+td:first-child { color: var(--text); }
+td { color: var(--text-2); }
+.ok { color: var(--text); }
+.note { margin-top: 16px; font-size: 13px; line-height: 20px; color: var(--text-3); max-width: 48rem; }
+
+/* Download */
+.dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 48px; align-items: start; }
+.pick { padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.os-icon { width: 96px; height: 96px; background: url(icons.png) no-repeat; background-size: 288px 96px; }
+.os-icon.mac { background-position: 0 0; }
+.os-icon.win { background-position: -96px 0; }
+.os-icon.linux { background-position: -192px 0; }
+.pick h3 { margin: 24px 0 4px; font-size: 22px; font-weight: 500; }
+.pick .file { margin: 0; font: 400 12px/16px var(--mono); color: var(--text-3); }
+.pick .btn { margin-top: 24px; }
+.pick select { margin-top: 16px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--text); font: 14px var(--font); }
+.first { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; line-height: 21px; color: var(--text-2); }
+.first b { color: var(--text); font-weight: 500; }
+.all { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px; }
+.all h3 { margin: 16px 16px 8px; font-size: 13px; font-weight: 500; color: var(--text-3); }
+.all a { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 12px 16px; border-radius: 8px; text-decoration: none; transition: background-color 150ms var(--ease); }
+.all a:hover { background: var(--raised); }
+.all a.current { background: var(--accent-soft); }
+.all a span { font-size: 14px; }
+.all a small { grid-column: 1; font: 400 12px/16px var(--mono); color: var(--text-3); }
+.all a svg { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--text-3); }
+
+footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+footer a { color: var(--text-2); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; gap: 48px; padding: 48px 0 64px; }
+  .hero h1 { font-size: 40px; }
+  .lede { font-size: 17px; line-height: 26px; }
+  .steps, .examples, .dl { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .nav .btn-sm { margin-left: auto; }
+  section.block { padding: 64px 0; }
+  h2 { font-size: 28px; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 20px; }
+  .stage { padding: 0 24px 32px 0; }
+  .bigkey { width: 96px; height: 96px; border-radius: 24px; }
+  .bigkey .top { width: 68px; height: 64px; border-radius: 14px; font-size: 28px; }
+  .bigkey .top.sm { font-size: 20px; }
+  .row { grid-template-columns: 1fr; gap: 8px; padding: 12px 16px; }
+  .row:nth-child(n+3) { display: none; }
+  .ex { grid-template-columns: 1fr; gap: 8px; }
+  th:nth-child(n+3), td:nth-child(n+3) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"><i></i></span>Hotkeyer</a>
+    <div class="nav-links">
+      <a href="#so-gehts">So geht's</a>
+      <a href="#funktionen">Funktionen</a>
+      <a href="https://github.com/DinoCrafterReal/hotkeyer">GitHub</a>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="#download">Herunterladen</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Du drückst <em class="combo-text">⌘4</em>, Spotify geht auf</h1>
+      <p class="lede">Hotkeyer legt fest, was eine Tastenkombination tut: eine App öffnen, die Musik steuern oder einen eigenen Befehl ausführen. Überall oder nur in einer bestimmten App. Für macOS, Windows und Linux.</p>
+      <div class="actions">
+        <a class="btn btn-primary hero-dl" href="#download">
+          <svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+          <span class="hero-dl-label">Herunterladen</span>
+        </a>
+        <a class="btn btn-secondary" href="#so-gehts">So funktioniert's</a>
+      </div>
+      <p class="meta"><span class="ver">Version 0.3.0</span> · kostenlos · Open Source</p>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="window">
+        <div class="titlebar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <b>Kurzbefehle</b>
+          <span class="fake-btn"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Kurzbefehl hinzufügen</span>
+        </div>
+        <div class="rows">
+          <div class="row" id="row-spotify">
+            <span class="keys"><span class="cap mod">⌘</span><span class="cap">4</span></span>
+            <span class="rule">gilt <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Überall</span>
+              <span class="chip">App öffnen</span>
+              <span class="chip"><span class="app-dot" style="background:#1db954"></span>Spotify</span></span>
+          </div>
+          <div class="row">
+            <span class="keys"><span class="cap mod">⌘</span><span class="cap">J</span></span>
+            <span class="rule">gilt <span class="chip"><span class="app-dot" style="background:#1db954"></span>In Spotify</span>
+              <span class="chip">Vorheriger Titel</span></span>
+          </div>
+          <div class="row">
+            <span class="keys"><span class="cap mod">⌘</span><span class="cap">K</span></span>
+            <span class="rule">gilt <span class="chip"><span class="app-dot" style="background:#1db954"></span>In Spotify</span>
+              <span class="chip">Nächster Titel</span></span>
+          </div>
+          <div class="row">
+            <span class="keys"><span class="cap">F8</span></span>
+            <span class="rule">gilt <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Überall</span>
+              <span class="chip">Befehl ausführen</span>
+              <span class="chip"><code class="cmd">open -a Calculator</code></span></span>
+          </div>
+        </div>
+        <div class="status">4 Kurzbefehle · läuft im Hintergrund</div>
+      </div>
+      <div class="bigkey" id="bigkey"><div class="top mod-big">⌘</div></div>
+    </div>
+  </header>
+</div>
+
+<section class="block" id="so-gehts">
+  <div class="wrap">
+    <p class="eyebrow">So geht's</p>
+    <h2>Drei Schritte, dann gehört die Taste dir</h2>
+    <ol class="steps">
+      <li><span class="n">01</span><h3>Kurzbefehl hinzufügen</h3><p>Ein Klick auf „Kurzbefehl hinzufügen“ legt eine neue Zeile an.</p></li>
+      <li><span class="n">02</span><h3>Tasten drücken</h3><p>Drück die Kombination, die du willst, zum Beispiel <span class="cap mod">⌘</span><span class="cap">4</span>. Hotkeyer merkt sie sich.</p></li>
+      <li><span class="n">03</span><h3>Aktion und Ort wählen</h3><p>Wähle, was passieren soll, und ob es überall gilt oder nur, solange eine bestimmte App vorne ist.</p></li>
+    </ol>
+
+    <div class="examples">
+      <div class="ex"><span><span class="cap mod">⌘</span><span class="cap">4</span></span><p><b>Öffnet Spotify</b>, egal wo du gerade bist</p></div>
+      <div class="ex"><span><span class="cap mod">⌘</span><span class="cap">J</span></span><p><b>Vorheriger Titel</b>, aber nur, solange Spotify vorne ist</p></div>
+      <div class="ex"><span><span class="cap">F8</span></span><p><b>Führt einen eigenen Befehl aus</b>, zum Beispiel ein Skript</p></div>
+      <div class="ex"><span><span class="cap mod-q">⌘</span><span class="cap">Q</span></span><p><b>Beendet Hotkeyer ganz</b>. Das Fenster zu schliessen, lässt es im Hintergrund weiterlaufen</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="funktionen">
+  <div class="wrap">
+    <p class="eyebrow">Funktionen</p>
+    <h2>Was Hotkeyer auf welchem System kann</h2>
+    <table>
+      <thead><tr><th>Aktion</th><th>macOS</th><th>Windows</th><th>Linux</th></tr></thead>
+      <tbody>
+        <tr><td>App öffnen</td><td class="ok">Ja</td><td class="ok">Ja</td><td class="ok">Ja</td></tr>
+        <tr><td>Wiedergabe, Pause, nächster und vorheriger Titel</td><td>Spotify und Musik</td><td>wie die Medientasten</td><td>mit playerctl</td></tr>
+        <tr><td>Eigenen Befehl ausführen</td><td class="ok">Ja</td><td class="ok">Ja</td><td class="ok">Ja</td></tr>
+        <tr><td>Kurzbefehl nur in einer bestimmten App</td><td class="ok">Ja</td><td class="ok">Ja</td><td>unter X11</td></tr>
+        <tr><td>Hell, dunkel oder wie das System</td><td class="ok">Ja</td><td class="ok">Ja</td><td class="ok">Ja</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Unter Wayland, dem Standard bei aktuellem Ubuntu und Fedora, funktionieren Kurzbefehle für eine bestimmte App nicht, und auch allgemeine Kurzbefehle können unzuverlässig sein. Unter GNOME erscheint das Symbol oben nur mit der Erweiterung AppIndicator.</p>
+  </div>
+</section>
+
+<section class="block" id="download">
+  <div class="wrap">
+    <p class="eyebrow">Download</p>
+    <h2>Hotkeyer herunterladen</h2>
+    <p class="sub">Kostenlos und ohne Konto. Der Download startet direkt.</p>
+
+    <div class="dl">
+      <div class="pick" id="pick">
+        <div class="os-icon mac" id="pick-icon" role="img" aria-label=""></div>
+        <h3 id="pick-title">Für macOS</h3>
+        <p class="file" id="pick-file">Hotkeyer-mac-universal.dmg</p>
+        <select id="linux-format" aria-label="Paketformat" hidden>
+          <option value="deb">Ubuntu, Debian, Mint, Pop!_OS (.deb)</option>
+          <option value="rpm">Fedora, openSUSE (.rpm)</option>
+          <option value="pacman">Arch, Manjaro, EndeavourOS (.pacman)</option>
+          <option value="appimage">Jede andere Distribution (AppImage)</option>
+        </select>
+        <div><a class="btn btn-primary" id="pick-btn" href="#">
+          <svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+          <span>Herunterladen</span>
+        </a></div>
+        <p class="first" id="pick-first"></p>
+      </div>
+
+      <div class="all">
+        <h3 id="all-title">Alle Systeme</h3>
+        <div id="all-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Hotkeyer von DinoCrafterReal, MIT-Lizenz</span>
+    <a href="https://github.com/DinoCrafterReal/hotkeyer">Quellcode</a>
+    <a href="https://github.com/DinoCrafterReal/hotkeyer/releases">Alle Versionen</a>
+  </div>
+</footer>
+
+<script>
+const REPO = 'DinoCrafterReal/hotkeyer';
+const BASE = `https://github.com/${REPO}/releases/latest/download/`;
+const FILES = {
+  mac:      { os: 'mac',   label: 'macOS 12 oder neuer', hint: 'Intel und Apple Silicon', file: 'Hotkeyer-mac-universal.dmg' },
+  win:      { os: 'win',   label: 'Windows 10 und 11',   hint: 'Installer, 64 Bit',       file: 'Hotkeyer-win-x64.exe' },
+  deb:      { os: 'linux', label: 'Linux (.deb)',        hint: 'Ubuntu, Debian, Mint, Pop!_OS', file: 'Hotkeyer-linux-amd64.deb' },
+  rpm:      { os: 'linux', label: 'Linux (.rpm)',        hint: 'Fedora, openSUSE',        file: 'Hotkeyer-linux-x86_64.rpm' },
+  pacman:   { os: 'linux', label: 'Linux (.pacman)',     hint: 'Arch, Manjaro, EndeavourOS', file: 'Hotkeyer-linux-x64.pacman' },
+  appimage: { os: 'linux', label: 'Linux (AppImage)',    hint: 'Jede andere Distribution', file: 'Hotkeyer-linux-x86_64.AppImage' },
+};
+const FIRST = {
+  mac: '<b>Beim ersten Start:</b> Hotkeyer ist noch nicht bei Apple signiert. Öffne die App, schliesse die Meldung und klicke dann unter Systemeinstellungen › Datenschutz &amp; Sicherheit ganz unten auf „Dennoch öffnen“.',
+  win: '<b>Beim ersten Start:</b> Hotkeyer ist noch nicht bei Microsoft signiert. Klicke bei „Der Computer wurde durch Windows geschützt“ auf Weitere Informationen › Trotzdem ausführen.',
+  deb: '<b>Installieren:</b> Doppelklicken, das Software-Center installiert es. playerctl und xprop kommen automatisch mit.',
+  rpm: '<b>Installieren:</b> Doppelklicken, das Software-Center installiert es. Für die Musiksteuerung braucht es playerctl.',
+  pacman: '<b>Installieren:</b> Im Terminal mit <code>sudo pacman -U Hotkeyer-linux-x64.pacman</code>. Für die Musiksteuerung braucht es playerctl.',
+  appimage: '<b>Starten:</b> Rechtsklick › Eigenschaften › „Als Programm ausführen“, dann doppelklicken.',
+};
+const TITLE = { mac: 'Für macOS', win: 'Für Windows', linux: 'Für Linux' };
+
+// Welches System? userAgentData wo vorhanden, sonst der User-Agent
+function detect() {
+  const ua = navigator.userAgent;
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ua;
+  if (/Android|iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(p) && navigator.maxTouchPoints > 1)) return null;
+  if (/Win/i.test(p)) return 'win';
+  if (/Mac/i.test(p)) return 'mac';
+  if (/Linux|X11|CrOS/i.test(p)) {
+    if (/Fedora|Red Hat|SUSE/i.test(ua)) return 'rpm';
+    if (/Arch|Manjaro/i.test(ua)) return 'pacman';
+    return 'deb';
+  }
+  return null;
+}
+
+const $ = id => document.getElementById(id);
+let current = detect();
+const sizes = {};
+
+function mb(bytes) { return bytes ? ` · ${Math.round(bytes / 1e6)} MB` : ''; }
+
+function renderAll() {
+  $('all-list').innerHTML = Object.entries(FILES).map(([key, f]) => `
+    <a href="${BASE + f.file}" class="${key === current ? 'current' : ''}" data-key="${key}">
+      <span>${f.label}</span>
+      <small>${f.hint}${mb(sizes[f.file])}</small>
+      <svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
+    </a>`).join('');
+}
+
+function renderPick() {
+  if (!current) { $('pick').hidden = true; $('all-title').textContent = 'Hotkeyer läuft auf Computern. Wähle dein System'; renderAll(); return; }
+  const f = FILES[current];
+  $('pick-icon').className = 'os-icon ' + f.os;
+  $('pick-icon').setAttribute('aria-label', TITLE[f.os]);
+  $('pick-title').textContent = TITLE[f.os];
+  $('pick-file').textContent = f.file + mb(sizes[f.file]);
+  $('pick-btn').href = BASE + f.file;
+  $('pick-btn').querySelector('span').textContent = `${TITLE[f.os]} herunterladen`;
+  $('pick-first').innerHTML = FIRST[current];
+  $('linux-format').hidden = f.os !== 'linux';
+  if (f.os === 'linux') $('linux-format').value = current;
+  $('all-title').textContent = 'Andere Systeme';
+  renderAll();
+}
+
+$('linux-format').addEventListener('change', e => { current = e.target.value; renderPick(); });
+
+// Tasten und Beispiele an das System anpassen
+const isMac = !current || current === 'mac';
+if (!isMac) {
+  document.querySelectorAll('.mod').forEach(el => el.textContent = 'Strg');
+  document.querySelectorAll('.mod-q').forEach(el => el.textContent = 'Strg');
+  document.querySelector('.combo-text').textContent = 'Strg+4';
+  document.querySelector('.mod-big').textContent = 'Strg';
+  document.querySelector('.mod-big').classList.add('sm');
+  document.querySelector('.cmd').textContent = current === 'win' ? 'calc.exe' : 'gnome-calculator';
+}
+if (current) {
+  const btn = document.querySelector('.hero-dl');
+  btn.href = BASE + FILES[current].file;
+  document.querySelector('.hero-dl-label').textContent = `${TITLE[FILES[current].os]} herunterladen`;
+}
+renderPick();
+
+// Einmal beim Laden: die Taste wird gedrückt, die passende Zeile leuchtet kurz auf
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  setTimeout(() => { $('bigkey').classList.add('pressed'); $('row-spotify').classList.add('hit'); }, 900);
+  setTimeout(() => $('bigkey').classList.remove('pressed'), 1100);
+}
+
+// Version und Dateigrössen vom neuesten Release, ohne geht es auch
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(rel => {
+    rel.assets.forEach(a => sizes[a.name] = a.size);
+    document.querySelector('.ver').textContent = 'Version ' + rel.tag_name.replace(/^v/, '');
+    renderPick();
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
