@@ -63,9 +63,6 @@ npm test
 npm start
 ```
 
-Installationsdateien entstehen mit `npm run dist:mac`, `npm run dist:win` oder `npm run dist:linux`, jeweils auf dem passenden System. Einfacher geht es über GitHub: Ein Tag wie `v0.3.0` startet den Bau auf allen drei Systemen und legt einen **Release-Entwurf** an, der erst sichtbar wird, wenn du ihn veröffentlichst.
+Installationsdateien entstehen mit `npm run dist:mac`, `npm run dist:win` oder `npm run dist:linux`, jeweils auf dem passenden System.
 
-```bash
-git tag v0.3.0
-git push origin v0.3.0
-```
+Einfacher geht es über GitHub: Unter **Actions › Build › Run workflow** baut GitHub Hotkeyer auf allen drei Systemen und legt einen **Release-Entwurf** an. Er wird erst sichtbar, wenn du ihn veröffentlichst. Die Versionsnummer kommt aus `package.json`.

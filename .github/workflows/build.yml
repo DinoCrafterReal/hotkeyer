@@ -1,5 +1,6 @@
 # Baut Hotkeyer auf echten Mac-, Windows- und Linux-Rechnern von GitHub.
-# Ein Tag wie v0.3.0 legt einen Release-Entwurf an. Entwürfe sind nicht öffentlich, bis du sie veröffentlichst.
+# Start: auf GitHub unter Actions › Build › „Run workflow“ oder mit einem Tag wie v0.3.0.
+# Am Ende entsteht ein Release-Entwurf. Entwürfe sind nicht öffentlich, bis du sie veröffentlichst.
 name: Build
 
 on:
@@ -49,9 +50,9 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -60,8 +61,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/* \
+          # Beim Start per Knopf kommt die Version aus package.json, sonst aus dem Tag
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(node -p 'require("./package.json").version')"; fi
+          gh release create "$TAG" out/* \
             --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --draft \
-            --title "Hotkeyer ${GITHUB_REF_NAME#v}" \
+            --title "Hotkeyer ${TAG#v}" \
             --notes "Downloads für macOS (.dmg), Windows (Installer) und Linux (.deb, .rpm, .pacman, AppImage). Anleitung siehe README."
