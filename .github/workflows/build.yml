@@ -1,11 +1,10 @@
 # Baut Hotkeyer auf echten Mac-, Windows- und Linux-Rechnern von GitHub.
-# Start: auf GitHub unter Actions › Build › „Run workflow“ oder mit einem Tag wie v0.3.0.
+# Start: auf GitHub unter Actions › Build › „Run workflow“. Die Version kommt aus package.json.
+# Kein Start bei Tags: Das Veröffentlichen eines Releases legt selbst einen Tag an und würde sonst alles nochmal bauen.
 # Am Ende entsteht ein Release-Entwurf. Entwürfe sind nicht öffentlich, bis du sie veröffentlichst.
 name: Build
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -25,8 +24,8 @@ jobs:
             target: dist:linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -36,7 +35,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run ${{ matrix.target }} -- --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: hotkeyer-${{ runner.os }}
           if-no-files-found: error
@@ -52,8 +51,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: out
           merge-multiple: true
@@ -61,8 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Beim Start per Knopf kommt die Version aus package.json, sonst aus dem Tag
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(node -p 'require("./package.json").version')"; fi
+          TAG="v$(node -p 'require("./package.json").version')"
           U="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           cat > notes.md <<NOTES
           ## Downloads
